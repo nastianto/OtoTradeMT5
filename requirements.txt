@@ -1,0 +1,17 @@
+fastapi>=0.162
+uvicorn[standard]>=0.54
+sqlalchemy>=2.1
+pydantic>=2.14
+pydantic-settings>=2.16
+python-dotenv>=1.2
+PyYAML>=6.0
+httpx>=0.28
+feedparser>=6.0
+pandas>=3.1
+numpy>=2.5
+mplfinance>=0.12.10b0
+matplotlib>=3.11
+six>=1.17
+APScheduler>=3.11
+pytest>=9.2
+MetaTrader5>=5.0.6231

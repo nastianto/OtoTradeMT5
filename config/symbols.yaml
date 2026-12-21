@@ -1,0 +1,215 @@
+symbols:
+  EURUSD:
+    aliases:
+    - EURUSD
+    - EURUSD.a
+    - EURUSDm
+    - EURUSD.r
+    - EURUSD_
+    enabled: true
+    max_spread_points: 12
+    min_rr: 1.4
+    sessions:
+    - london
+    - newyork
+    cluster: USD
+    notes: Major pair, tight spread.
+    min_sl_pips: 5
+    max_sl_pips: 9
+  GBPUSD:
+    aliases:
+    - GBPUSD
+    - GBPUSD.a
+    - GBPUSDm
+    - GBPUSD.r
+    - GBPUSD_
+    enabled: true
+    max_spread_points: 15
+    min_rr: 1.4
+    sessions:
+    - london
+    - newyork
+    cluster: USD
+    notes: Volatile London pair.
+    min_sl_pips: 5
+    max_sl_pips: 9
+  USDJPY:
+    aliases:
+    - USDJPY
+    - USDJPY.a
+    - USDJPYm
+    - USDJPY.r
+    - USDJPY_
+    enabled: true
+    max_spread_points: 12
+    min_rr: 1.4
+    sessions:
+    - london
+    - newyork
+    - asian
+    cluster: USD
+    notes: Sensitive to US yields and BoJ.
+    min_sl_pips: 5
+    max_sl_pips: 9
+  XAUUSD:
+    aliases:
+    - XAUUSD
+    - XAUUSD.a
+    - XAUUSDm
+    - XAUUSD.r
+    - GOLD
+    - XAUUSD_
+    enabled: true
+    max_spread_points: 45
+    min_rr: 1.4
+    sessions:
+    - london
+    - newyork
+    cluster: GOLD
+    notes: Gold CFD; scalp with wider SL budget.
+    min_sl_pips: 8
+    max_sl_pips: 16
+  AUDUSD:
+    aliases:
+    - AUDUSD
+    - AUDUSD.a
+    - AUDUSDm
+    enabled: true
+    max_spread_points: 20
+    min_rr: 1.4
+    sessions:
+    - london
+    - newyork
+    - asian
+    cluster: USD
+    notes: Commodity currency.
+    min_sl_pips: 5
+    max_sl_pips: 9
+  USDCAD:
+    aliases:
+    - USDCAD
+    - USDCAD.a
+    - USDCADm
+    enabled: true
+    max_spread_points: 20
+    min_rr: 1.4
+    sessions:
+    - london
+    - newyork
+    cluster: USD
+    notes: Oil-linked.
+    min_sl_pips: 5
+    max_sl_pips: 9
+  NZDUSD:
+    aliases:
+    - NZDUSD
+    - NZDUSD.a
+    - NZDUSDm
+    enabled: true
+    max_spread_points: 22
+    min_rr: 1.4
+    sessions:
+    - london
+    - newyork
+    - asian
+    cluster: USD
+    notes: Kiwi.
+    min_sl_pips: 5
+    max_sl_pips: 9
+  EURJPY:
+    aliases:
+    - EURJPY
+    - EURJPY.a
+    - EURJPYm
+    enabled: true
+    max_spread_points: 25
+    min_rr: 1.4
+    sessions:
+    - london
+    - newyork
+    - asian
+    cluster: JPY
+    notes: Cross.
+    min_sl_pips: 5
+    max_sl_pips: 9
+  GBPJPY:
+    aliases:
+    - GBPJPY
+    - GBPJPY.a
+    - GBPJPYm
+    enabled: true
+    max_spread_points: 30
+    min_rr: 1.4
+    sessions:
+    - london
+    - newyork
+    - asian
+    cluster: JPY
+    notes: Volatile cross.
+    min_sl_pips: 5
+    max_sl_pips: 9
+  XAGUSD:
+    aliases:
+    - XAGUSD
+    - XAGUSD.a
+    enabled: true
+    max_spread_points: 40
+    min_rr: 1.4
+    sessions:
+    - london
+    - newyork
+    cluster: METAL
+    notes: Silver.
+    min_sl_pips: 8
+    max_sl_pips: 40
+  US500:
+    aliases:
+    - US500
+    - US500.a
+    enabled: true
+    max_spread_points: 8
+    min_rr: 1.4
+    sessions:
+    - london
+    - newyork
+    cluster: INDEX
+    notes: S&P 500.
+    min_sl_pips: 5
+    max_sl_pips: 40
+  US30:
+    aliases:
+    - US30
+    - US30.a
+    enabled: true
+    max_spread_points: 15
+    min_rr: 1.4
+    sessions:
+    - london
+    - newyork
+    cluster: INDEX
+    notes: Dow Jones.
+    min_sl_pips: 8
+    max_sl_pips: 60
+  DE40:
+    aliases:
+    - DE40
+    - DE40.a
+    - GER40
+    - GER40.a
+    - DE30
+    - DE30.a
+    enabled: true
+    max_spread_points: 20
+    min_rr: 1.4
+    sessions:
+    - london
+    - newyork
+    cluster: INDEX
+    min_sl_pips: 5
+    max_sl_pips: 40
+    notes: Germany 40 index.
+timeframes:
+  bias: D1
+  structure: H4
+  setup: H1
+  entry: M15

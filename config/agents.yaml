@@ -1,0 +1,48 @@
+agents:
+  macro:
+    name: Agent 1 - Macro & Regime
+    model: opencode-go/beam-contributor
+    fallbacks:
+    - opencode-go/iceman-contributor-free
+    vision: false
+  hunter:
+    name: Agent 2 - Signal Hunter (scalp)
+    model: opencode-go/beam-contributor
+    fallbacks:
+    - opencode-go/iceman-contributor-free
+    vision: false
+  manager:
+    name: Agent 3 - Portfolio Manager
+    model: opencode-go/beam-contributor
+    fallbacks:
+    - opencode-go/iceman-contributor-free
+    vision: true
+  executor:
+    name: Agent 4 - Execution Supervisor
+    model: opencode-go/beam-contributor
+    fallbacks:
+    - opencode-go/iceman-contributor-free
+    vision: false
+pipeline:
+  research_on_h1_close: true
+  research_on_candidate: true
+  min_candidate_score: 60
+  min_brief_confidence: 0.45
+  min_manager_confidence: 0.45
+  max_decisions_per_day: 40
+  symbol_cooldown_minutes: 5
+  candidate_cooldown_minutes: 3
+  chart_bars: 100
+  send_chart_to_llm: false
+  context_cache_minutes: 30
+  scan_interval_seconds: 15
+  manager_marginal_window: 20
+  macro_cache_minutes: 30
+  # Mode uji eksplisit (default OFF). BUKAN strategi tervalidasi.
+  # Aktif hanya bila akun MT5 DEMO (trade_mode != 2); akun real selalu ditolak.
+  # Bisa dioverride env DEMO_PERMISSIVE=1. Matikan dengan false / env 0.
+  demo_permissive: false
+  demo_permissive_min_candidate_score: 45
+  demo_permissive_min_confidence: 0.30
+  demo_permissive_max_open_positions: 3
+  demo_permissive_max_positions_per_symbol: 1

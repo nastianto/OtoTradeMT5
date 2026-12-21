@@ -1,0 +1,188 @@
+=====================================================================
+ OtoTrade MT5 - PANDUAN PEMASANGAN DI PC / LAPTOP LAIN
+=====================================================================
+
+Isi paket ini: kode aplikasi, konfigurasi strategi (config\), dashboard
+yang sudah di-build (frontend\dist), skrip setup & start, serta dokumen.
+
+TIDAK ikut di dalam paket (sengaja, demi keamanan & privasi):
+  - file .env (API key OpenCode, token Telegram, pengaturan akun)
+  - folder .venv (dibuat ulang otomatis oleh setup.bat)
+  - database & log riwayat trade (folder data\)
+Di PC baru aplikasi mulai dengan riwayat kosong. Lihat bagian 9 bila
+ingin memindahkan riwayat lama.
+
+
+---------------------------------------------------------------------
+ 1. PERSYARATAN
+---------------------------------------------------------------------
+  - Windows 10 / 11 64-bit
+  - Python 3.13 64-bit           https://www.python.org/downloads/
+  - MetaTrader 5 dari broker Anda (terpasang & bisa login)
+  - Koneksi internet
+  - (Opsional) API key OpenCode untuk analisa LLM & chat agen
+  - (Opsional) Bot Telegram untuk notifikasi
+  Node.js TIDAK diperlukan (dashboard sudah di-build).
+
+
+---------------------------------------------------------------------
+ 2. EKSTRAK PAKET
+---------------------------------------------------------------------
+  Klik kanan file zip -> "Extract All..." ke folder tujuan, misalnya:
+      C:\OtoTradeMT5
+  Hindari folder yang disinkron (OneDrive) agar database tidak bentrok.
+
+
+---------------------------------------------------------------------
+ 3. PASANG PYTHON 3.13
+---------------------------------------------------------------------
+  1) Unduh "Windows installer (64-bit)" Python 3.13 dari python.org.
+  2) Saat instalasi CENTANG "Add python.exe to PATH", lalu Install Now.
+  3) Cek di PowerShell:   py -3.13 -V    (atau)   python -V
+     Hasilnya harus Python 3.13.x
+
+
+---------------------------------------------------------------------
+ 4. SIAPKAN METATRADER 5
+---------------------------------------------------------------------
+  1) Pasang MT5 dan LOGIN ke akun. Sangat disarankan mulai dengan akun
+     DEMO.
+  2) Menu Tools -> Options -> tab Expert Advisors ->
+     centang "Allow algorithmic trading".
+  3) Pastikan tombol "Algo Trading" di toolbar MT5 berwarna HIJAU.
+  4) Catat lokasi terminal64.exe, biasanya:
+       C:\Program Files\MetaTrader 5\terminal64.exe
+     (bisa berbeda per broker, mis. C:\Program Files\<Broker> MT5\...)
+  5) Biarkan MT5 tetap terbuka selama OtoTrade berjalan.
+
+
+---------------------------------------------------------------------
+ 5. JALANKAN SETUP (sekali saja)
+---------------------------------------------------------------------
+  Klik dua kali  setup.bat
+  Skrip ini akan:
+    - membuat virtual environment .venv
+    - memasang semua library Python (butuh internet, +/- 5-10 menit)
+    - membuat file .env dari .env.example lalu membukanya di Notepad
+
+
+---------------------------------------------------------------------
+ 6. ISI FILE .env
+---------------------------------------------------------------------
+  Yang WAJIB dicek:
+    MT5_TERMINAL_PATH = lokasi terminal64.exe (langkah 4.4)
+
+  Mode eksekusi (pilih salah satu):
+    EXECUTION_MODE=paper   -> simulasi lokal, tanpa order ke broker
+    EXECUTION_MODE=demo    -> order sungguhan di akun DEMO
+    AUTO_EXECUTE=true      -> izinkan sistem mengirim order otomatis
+    START_PAUSED=true      -> server SELALU mulai dalam keadaan PAUSE
+                              (tekan Resume di dashboard untuk mulai)
+    START_PAUSED=false     -> server mengikuti status Pause terakhir yang
+                              tersimpan; bila belum pernah di-Pause langsung
+                              AKTIF (dengan AUTO_EXECUTE=true, order otomatis
+                              langsung berjalan di akun DEMO/paper).
+    Banner di jendela server (run_backend.bat) menuliskan status mulai yang
+    SEBENARNYA sesuai file .env Anda; baca sebelum membiarkannya berjalan.
+
+  Keamanan akun real:
+    ALLOW_LIVE=false       -> BIARKAN false. Bila MT5 login ke akun REAL,
+                              semua order ditolak otomatis.
+
+  Pencegah sleep:
+    KEEP_AWAKE=true        -> PC/laptop tidak sleep selama server hidup
+                              (layar tetap boleh mati). Kembali normal
+                              begitu server ditutup.
+
+  Opsional:
+    OPENCODE_API_KEY=...   -> analisa LLM & chat dengan agen
+    TELEGRAM_ENABLED=true, TELEGRAM_BOT_TOKEN=..., TELEGRAM_CHAT_ID=...
+
+  Simpan file .env. JANGAN bagikan file .env ke orang lain.
+
+
+---------------------------------------------------------------------
+ 7. MENJALANKAN APLIKASI
+---------------------------------------------------------------------
+  1) Buka MT5 & pastikan sudah login, Algo Trading HIJAU.
+  2) Klik dua kali  run_backend.bat
+     Browser terbuka otomatis ke dashboard:
+       Dashboard      : http://127.0.0.1:8010
+       Virtual Office : http://127.0.0.1:8010/virtual-office.html
+  3) Biarkan jendela hitam (console) tetap terbuka. Menutupnya = server
+     berhenti. Untuk berhenti dengan rapi: tekan Ctrl+C di jendela itu.
+  4) Akses dari HP/PC lain di jaringan rumah yang sama: pakai
+     run_backend_lan.bat (lihat docs\LAN_ACCESS.md). Dari perangkat
+     lain dashboard hanya bisa dibaca; kontrol hanya dari PC ini.
+
+
+---------------------------------------------------------------------
+ 8. LAPTOP: AGAR TIDAK SLEEP SAAT LAYAR DITUTUP
+---------------------------------------------------------------------
+  KEEP_AWAKE mencegah sleep otomatis karena idle. Tetapi MENUTUP LAYAR
+  laptop tetap mengikuti pengaturan Windows. Bila laptop ingin ditutup
+  sambil server tetap jalan:
+    Control Panel -> Hardware and Sound -> Power Options ->
+    "Choose what closing the lid does" ->
+    "When I close the lid" (Plugged in) = Do nothing -> Save changes
+  Sambungkan charger dan pastikan ventilasi laptop tidak tertutup.
+
+
+---------------------------------------------------------------------
+ 9. (OPSIONAL) MEMINDAHKAN RIWAYAT DARI PC LAMA
+---------------------------------------------------------------------
+  Matikan server di KEDUA PC, lalu salin dari PC lama ke PC baru:
+      data\ototrade.db
+  Ikut pindah: riwayat trade, keputusan agen, memori pembelajaran.
+
+
+---------------------------------------------------------------------
+ 10. PENGATURAN STRATEGI
+---------------------------------------------------------------------
+  config\risk.yaml   -> profil strategi (strategy_profile: quick_scalp),
+                        batas harian (max_trades_per_day, rugi harian,
+                        loss per hari, posisi terbuka), parameter scalp.
+  config\symbols.yaml-> simbol yang aktif, spread maksimal, sesi.
+  config\agents.yaml -> model LLM tiap agen.
+  Sebagian besar bisa diubah juga dari tab Config di dashboard.
+  Setelah mengubah file, restart server (Ctrl+C lalu run_backend.bat).
+
+
+---------------------------------------------------------------------
+ 11. MASALAH UMUM
+---------------------------------------------------------------------
+  "Errno 10048 ... 127.0.0.1:8010"
+      Server lama masih jalan. Tutup jendela server lama (Ctrl+C) atau
+      di PowerShell:  Get-NetTCPConnection -LocalPort 8010
+      lalu hentikan prosesnya, kemudian jalankan lagi run_backend.bat.
+
+  "MT5 tidak terhubung" / "IPC send failed" / "Terminal: Call failed"
+      MT5 belum dibuka/login, path di .env salah, atau MT5 baru restart.
+      Buka MT5, login, lalu restart server.
+
+  "AutoTrading MT5 OFF"
+      Tombol Algo Trading di MT5 belum HIJAU.
+
+  setup.bat gagal memasang MetaTrader5 / pandas
+      Pastikan Python 3.13 64-bit (bukan 32-bit) dan internet aktif,
+      lalu jalankan setup.bat lagi.
+
+  Chat agen / analisa LLM tidak jalan
+      OPENCODE_API_KEY kosong atau kuota habis. Trading quick scalp tetap
+      jalan karena bersifat deterministik; chat agen menjawab dari data.
+
+  Log lengkap: data\logs\ototrade.log
+
+
+---------------------------------------------------------------------
+ PERINGATAN RISIKO
+---------------------------------------------------------------------
+  Trading forex/CFD berisiko tinggi. Tidak ada strategi yang menjamin
+  setiap posisi profit. Uji dulu di akun DEMO. Backtest strategi quick
+  scalp (Okt-Des 2026) menunjukkan ~71% posisi profit tetapi hasil bersih
+  mendekati nol hingga sedikit negatif setelah spread. Uji lanjutan sampai
+  21 Des 2026 (folder docs\, berkas analisis_*.md: setup video, trend H1,
+  ORB, trend harian) belum menemukan strategi dengan keunggulan statistik
+  yang terbukti. Gunakan akun demo untuk menguji sistemnya, jangan
+  mengandalkan laba. Gunakan dana yang siap Anda tanggung risikonya.
+=====================================================================
