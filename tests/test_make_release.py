@@ -25,7 +25,7 @@ def test_env_secrets_only_collects_secret_looking_keys(tmp_path, monkeypatch):
         "TELEGRAM_CHAT_ID=987654321",
         "SOME_PASSWORD=",
         "# KEY_COMMENT=tidakdipakai123",
-        "MT5_LOGIN=62049018",
+        "MT5_LOGIN=12345678",
         "SHORT_KEY=abc",
     ]))
     secrets = mr.env_secrets()
