@@ -78,9 +78,27 @@ Windows Task Scheduler: tugas **OtoTrade Lab Harian**, setiap hari pukul **04:30
 * Uji manual: `Start-ScheduledTask -TaskName "OtoTrade Lab Harian"`. Matikan sementara: `Disable-ScheduledTask -TaskName "OtoTrade Lab Harian"`.
   Hapus: `Unregister-ScheduledTask -TaskName "OtoTrade Lab Harian" -Confirm:$false`.
 
-## 6. Yang sengaja belum dilakukan
+## 6. Pola dari sumber luar (video, buku, kursus): `scripts/pola_luar.py`
+
+Pola yang dipelajari dari luar tidak langsung dipercaya. Alurnya sama dengan lab: aturan dirumuskan persis dari sumbernya dan dibekukan sebelum hasil
+dilihat (hash kode tercatat di `data/lab/pola_luar_state.json`), diuji pada riwayat M5 (sekitar 17 bulan) dan M1 (sekitar 3 bulan, jalur tepat) dengan biaya
+spread nyata dan kontrol entri acak, lalu dicatat forward setiap hari lewat `scalp_lab.py --daily`. Ringkasannya masuk otomatis ke `docs/skill_scalping.md`
+bagian 6.
+
+* **P01 (video "Strategi Scalping Cuma Pakai 1 Candle 4 Jam", 2026-12-08): tidak terbukti.** Area = high/low candle 4 jam pertama hari New York; candle M5
+  close di luar lalu close kembali di dalam; masuk berlawanan dengan tembusan, SL di ekstrem tembusan, TP 2R. Riwayat: 7509 trade M5, R bersih -0.14R
+  (t -7.9); M1 jalur tepat -0.11R (t -2.4); selisih terhadap entri acak nol, jadi kerugian = biaya spread. Rincian: `docs/pola_luar.md`. Forward mulai
+  hari New York 2026-12-23. Tidak dipakai bot.
+
+```powershell
+.venv\Scripts\python.exe scripts\pola_luar.py --status     # area 4 jam hari ini dan status pola per simbol (baca-saja; bukan sinyal bot)
+.venv\Scripts\python.exe scripts\pola_luar.py --history    # hitung ulang riwayat dan laporan
+.venv\Scripts\python.exe scripts\pola_luar.py --selftest   # uji mandiri
+```
+
+## 7. Yang sengaja belum dilakukan
 
 * Tidak ada perubahan aturan masuk/keluar, risiko, atau kode bot. Perubahan hanya setelah vonis `terbukti` di data forward DAN persetujuan Anda.
-* Belum ada commit/push ke GitHub (repositori publik: file baru perlu diaudit dulu).
+* Setiap push ke GitHub (repositori publik) diaudit dulu isinya.
 * Opsi lanjutan (butuh restart bot, hanya bila tidak ada posisi terbuka dan Anda setuju): "gerbang pengetahuan" yang hanya mencatat (tanpa memblokir)
   apa yang akan dikatakan lab pada setiap sinyal bot, untuk membandingkan dengan hasil nyata.

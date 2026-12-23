@@ -34,7 +34,7 @@ DESAIN PRA-REGISTRASI (dibekukan sebelum ada data maju; jangan diubah setelah me
 
     .venv\Scripts\python.exe scripts\scalp_lab.py --update            # tarik bar M1 terbaru dari MT5 (baca-saja)
     .venv\Scripts\python.exe scripts\scalp_lab.py --run               # simulasi semua varian + laporan + skill
-    .venv\Scripts\python.exe scripts\scalp_lab.py --daily             # --update, autopsi trade, lalu --run (untuk jadwal harian; jalankan > 21:00 UTC)
+    .venv\Scripts\python.exe scripts\scalp_lab.py --daily             # --update, autopsi trade, pola luar (pola_luar.py), lalu --run (jadwal harian; > 21:00 UTC)
     .venv\Scripts\python.exe scripts\scalp_lab.py --selftest          # uji kausalitas, simulator, statistik acak/tertanam, jalur forward
     .venv\Scripts\python.exe scripts\scalp_lab.py --parity            # cocokkan dengan quick_scalp_backtest.py pada data tersimpan
     .venv\Scripts\python.exe scripts\scalp_lab.py --rebase            # arsipkan ledger/state (mulai periode forward baru setelah aturan diubah sengaja)
@@ -84,6 +84,7 @@ KNOW_PATH = LAB_DIR / "knowledge.json"
 REPORT_PATH = ROOT / "docs" / "lab_scalping.md"
 SKILL_PATH = ROOT / "docs" / "skill_scalping.md"
 AUTOPSY_PATH = LAB_DIR / "autopsy_summary.json"
+POLA_LUAR_PATH = LAB_DIR / "pola_luar.json"          # ringkasan pola dari sumber luar (video/buku), ditulis scripts/pola_luar.py
 
 SESSION_START, SESSION_END = 7, 20      # jam UTC sesi quick_scalp
 MIN_TP_SPREAD = 5.0                     # target >= 5x spread (sama dengan bot)
@@ -946,6 +947,44 @@ def write_knowledge(an: dict, h: str, run_at: str) -> dict:
     return know
 
 
+def pola_luar_lines(ext: dict) -> list[str]:
+    """Bagian skill untuk pola dari sumber luar (video, buku): hanya membaca ringkasan yang ditulis scripts/pola_luar.py."""
+    L = ["## 6. Pola dari sumber luar (video, buku, kursus)\n"]
+    if not ext:
+        L.append("Belum ada pola luar yang diuji (`scripts/pola_luar.py --history`).\n")
+        return L
+    h5, h1 = ext.get("hist_m5") or {}, ext.get("hist_m1") or {}
+    e5, e1 = ext.get("edge_m5") or {}, ext.get("edge_m1") or {}
+    fw = ext.get("forward") or {}
+    L.append("Setiap pola luar diuji dengan standar yang sama: aturan dirumuskan persis dari sumbernya dan dibekukan sebelum hasil dilihat, biaya spread nyata, "
+             "kontrol entri acak, riwayat M5 (sekitar 17 bulan) dan M1 (sekitar 3 bulan, jalur tepat), lalu forward harian. Rincian: `docs/pola_luar.md`. "
+             "Pola luar hanya layak dipertimbangkan untuk open posisi bila vonisnya \"terbukti\" dan pengguna menyetujui.\n")
+
+    def cell(h: dict) -> str:
+        return f"{fmt(h.get('mean'), 3, True)}R (t {fmt(h.get('t'), 2, True)}; n={h.get('n', 0)})" if h.get("n") else "-"
+
+    fw_txt = (f"{fmt(fw.get('mean'), 3, True)}R (t {fmt(fw.get('t'), 2, True)}; n={fw.get('n')}, {fw.get('days')} hari)" if fw.get("n")
+              else "belum ada hari forward selesai")
+    vlabel = {"terbukti": "terbukti (menunggu persetujuan)", "kandidat": "kandidat", "tidak_terbukti": "tidak terbukti",
+              "gugur_riwayat": "tidak terbukti (rugi di riwayat)", "gugur": "gugur di forward", "belum_diuji": "belum diuji"}
+    L.append(md_table([[ext.get("pattern", "?"), vlabel.get(ext.get("verdict"), ext.get("verdict", "?")), cell(h5), cell(h1),
+                        f"{fmt(e5.get('mean_gross'), 3, True)}R (t {fmt(e5.get('t_gross'), 2, True)})" if e5.get("n") else "-", fw_txt, "tidak"]],
+                      ["pola", "vonis", "riwayat M5: R bersih", "riwayat M1 (tepat): R bersih", "beda bruto vs entri acak (M5)", "forward", "dipakai bot"]))
+    L.append("")
+    L.append(f"* **{ext.get('pattern', '?')} - {ext.get('title', '')}.** Sumber: {ext.get('source', '-')} (didaftarkan {ext.get('registered', '-')}). {ext.get('rule', '')}")
+    L.append(f"* Vonis: {ext.get('sentence', '-')}")
+    if h5.get("n"):
+        L.append(f"* Sampel M5: {h5.get('n')} trade, menang {100 * (h5.get('wr') or 0):.0f}% (impas kasar 33% untuk TP 2R, ditambah biaya spread "
+                 f"{fmt(h5.get('cost'), 3)}R per trade); R bruto {fmt(h5.get('mean_gross'), 3, True)}R tidak berbeda dari entri acak "
+                 f"(selisih {fmt(e5.get('mean_gross'), 3, True)}R, t {fmt(e5.get('t_gross'), 2, True)}"
+                 + (f"; M1 {fmt(e1.get('mean_gross'), 3, True)}R, t {fmt(e1.get('t_gross'), 2, True)}" if e1.get("n") else "") + "): sinyalnya tidak membawa informasi arah, hasil bersih = biaya.")
+    nt = ext.get("no_trade_symbols") or []
+    if nt:
+        L.append(f"* Simbol tanpa trade karena gerbang spread bot menolak semua sinyalnya: {', '.join(nt)}.")
+    L.append("* Untuk melihat area dan status pola hari ini (baca-saja, bukan sinyal yang disetujui bot): `.venv\\Scripts\\python.exe scripts\\pola_luar.py --status`.\n")
+    return L
+
+
 def write_skill(an: dict, know: dict, run_at: str) -> None:
     """docs/skill_scalping.md: ringkasan pengetahuan yang SUDAH teruji, otomatis dari lab + autopsi (bukan opini)."""
     import yaml
@@ -1044,10 +1083,21 @@ def write_skill(an: dict, know: dict, run_at: str) -> None:
           "3. Jangan menambah filter (ADX, RSI, Stochastic, MACD, tren H1, Supertrend, jam overlap) ke aturan bot: tidak ada yang terbukti menambah keunggulan (bagian 2).",
           "4. Win rate tinggi bukan bukti: dengan target kecil dan SL besar, win rate impas sekitar 72%; yang dinilai adalah R per trade setelah biaya.",
           "5. Setiap trade tertutup masuk ke autopsi; pelajaran hanya jadi aturan setelah lolos uji laboratorium dan disetujui pengguna.",
-          "",
-          "## 6. Menambah pola baru\n",
-          "Tambahkan aturan di `build_rules()` dan `RULE_INFO`, naikkan `REGISTRY_VERSION`, isi `RULE_SINCE[id]` dengan tanggal hari itu (bukti forward "
-          "aturan baru dihitung sejak tanggal itu; riwayat hanya penyaring), lalu jalankan `--rebase` bila ledger lama harus dipisah."]
+          "6. Pola dari sumber luar (video, buku, kursus) bukan syarat atau pemicu masuk selama vonisnya bukan \"terbukti\" (bagian 6). Sinyalnya boleh dilihat sebagai "
+          "informasi, tetapi tidak menaikkan keyakinan atau ukuran posisi.",
+          ""]
+    ext: dict = {}
+    if POLA_LUAR_PATH.exists():
+        try:
+            ext = json.loads(POLA_LUAR_PATH.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            ext = {}
+    L += pola_luar_lines(ext)
+    L += ["## 7. Menambah pola baru\n",
+          "Pola dari lab sendiri: tambahkan aturan di `build_rules()` dan `RULE_INFO`, naikkan `REGISTRY_VERSION`, isi `RULE_SINCE[id]` dengan tanggal hari itu "
+          "(bukti forward aturan baru dihitung sejak tanggal itu; riwayat hanya penyaring), lalu jalankan `--rebase` bila ledger lama harus dipisah.\n",
+          "Pola dari sumber luar (video, buku): pakai `scripts/pola_luar.py` sebagai kerangka. Rumuskan aturan persis dari sumbernya dan bekukan sebelum melihat hasil, "
+          "uji riwayat M5 dan M1 dengan kontrol acak, catat forward harian; ringkasannya masuk ke bagian 6 secara otomatis."]
     SKILL_PATH.write_text("\n".join(L) + "\n", encoding="utf-8")
 
 
@@ -1121,14 +1171,14 @@ def check_forward(check) -> None:
     if load_bars("XAUUSD") is None or load_bars("USDJPY") is None:
         print("  (dilewati: bar tersimpan belum ada; jalankan --update)")
         return
-    names = ("FREEZE_AT", "LAB_DIR", "LEDGER_DAILY", "LEDGER_WATCH", "STATE_PATH", "KNOW_PATH", "REPORT_PATH", "SKILL_PATH", "AUTOPSY_PATH")
+    names = ("FREEZE_AT", "LAB_DIR", "LEDGER_DAILY", "LEDGER_WATCH", "STATE_PATH", "KNOW_PATH", "REPORT_PATH", "SKILL_PATH", "AUTOPSY_PATH", "POLA_LUAR_PATH")
     saved = {k: globals()[k] for k in names}
     try:
         with tempfile.TemporaryDirectory() as td:
             td = Path(td)
             globals().update(FREEZE_AT=pd.Timestamp("2026-12-08"), LAB_DIR=td, LEDGER_DAILY=td / "l.csv", LEDGER_WATCH=td / "w.csv",
                              STATE_PATH=td / "s.json", KNOW_PATH=td / "k.json", REPORT_PATH=td / "r.md", SKILL_PATH=td / "s.md",
-                             AUTOPSY_PATH=td / "a.json")
+                             AUTOPSY_PATH=td / "a.json", POLA_LUAR_PATH=td / "pl.json")
             quiet = lambda *a, **k: None  # noqa: E731
             # keadaan nyata hari pertama: belum ada hari forward -> ledger hanya berisi header; lalu berisi baris setelah hari tutup
             globals().update(FREEZE_AT=pd.Timestamp("2026-12-30"))
@@ -1312,6 +1362,12 @@ def main() -> int:
             trade_autopsy.main()
         except Exception as e:  # noqa: BLE001   autopsi tidak boleh menggagalkan laboratorium
             print(f"autopsi dilewati: {type(e).__name__}: {e}")
+        try:
+            import pola_luar
+
+            pola_luar.daily()
+        except Exception as e:  # noqa: BLE001   pola dari sumber luar tidak boleh menggagalkan laboratorium
+            print(f"pola luar dilewati: {type(e).__name__}: {e}")
     if a.run or a.daily:
         do_run(syms, a.boot)
     if not (a.update or a.run or a.daily):

@@ -1,6 +1,6 @@
 # Skill scalping OtoTrade (pengetahuan yang sudah teruji)
 
-_Dihasilkan otomatis oleh `scripts/scalp_lab.py` pada 2026-12-23 00:15 UTC dari `docs/lab_scalping.md` dan `docs/belajar_dari_transaksi.md`. Jangan diedit manual._
+_Dihasilkan otomatis oleh `scripts/scalp_lab.py` pada 2026-12-23 01:54 UTC dari `docs/lab_scalping.md` dan `docs/belajar_dari_transaksi.md`. Jangan diedit manual._
 
 ## 1. Status bukti
 
@@ -60,7 +60,24 @@ Dipakai bot dari hasil lab saat ini: tidak ada.
 3. Jangan menambah filter (ADX, RSI, Stochastic, MACD, tren H1, Supertrend, jam overlap) ke aturan bot: tidak ada yang terbukti menambah keunggulan (bagian 2).
 4. Win rate tinggi bukan bukti: dengan target kecil dan SL besar, win rate impas sekitar 72%; yang dinilai adalah R per trade setelah biaya.
 5. Setiap trade tertutup masuk ke autopsi; pelajaran hanya jadi aturan setelah lolos uji laboratorium dan disetujui pengguna.
+6. Pola dari sumber luar (video, buku, kursus) bukan syarat atau pemicu masuk selama vonisnya bukan "terbukti" (bagian 6). Sinyalnya boleh dilihat sebagai informasi, tetapi tidak menaikkan keyakinan atau ukuran posisi.
 
-## 6. Menambah pola baru
+## 6. Pola dari sumber luar (video, buku, kursus)
 
-Tambahkan aturan di `build_rules()` dan `RULE_INFO`, naikkan `REGISTRY_VERSION`, isi `RULE_SINCE[id]` dengan tanggal hari itu (bukti forward aturan baru dihitung sejak tanggal itu; riwayat hanya penyaring), lalu jalankan `--rebase` bila ledger lama harus dipisah.
+Setiap pola luar diuji dengan standar yang sama: aturan dirumuskan persis dari sumbernya dan dibekukan sebelum hasil dilihat, biaya spread nyata, kontrol entri acak, riwayat M5 (sekitar 17 bulan) dan M1 (sekitar 3 bulan, jalur tepat), lalu forward harian. Rincian: `docs/pola_luar.md`. Pola luar hanya layak dipertimbangkan untuk open posisi bila vonisnya "terbukti" dan pengguna menyetujui.
+
+| pola | vonis | riwayat M5: R bersih | riwayat M1 (tepat): R bersih | beda bruto vs entri acak (M5) | forward | dipakai bot |
+|---|---|---|---|---|---|---|
+| P01_h4_ny_false_break | tidak terbukti (rugi di riwayat) | -0.140R (t -7.94; n=7509) | -0.106R (t -2.43; n=1449) | -0.009R (t -0.46) | belum ada hari forward selesai | tidak |
+
+* **P01_h4_ny_false_break - False breakout candle 4 jam pertama hari New York.** Sumber: https://www.youtube.com/watch?v=O_knUFtF3fQ (didaftarkan 2026-12-23). Area = high/low candle 4 jam pertama hari New York (00:00-04:00 NY). Candle M5 close di luar area, lalu candle M5 close kembali di dalam: masuk berlawanan dengan tembusan (tembus atas = SELL, tembus bawah = BUY); SL di ekstrem tembusan, TP 2 x jarak SL.
+* Vonis: Tidak terbukti: riwayat jelas rugi setelah biaya (R bersih konservatif -0.140R, t -7.94). Forward tetap dicatat sebagai konfirmasi.
+* Sampel M5: 7509 trade, menang 33% (impas kasar 33% untuk TP 2R, ditambah biaya spread 0.099R per trade); R bruto -0.038R tidak berbeda dari entri acak (selisih -0.009R, t -0.46; M1 -0.004R, t -0.09): sinyalnya tidak membawa informasi arah, hasil bersih = biaya.
+* Simbol tanpa trade karena gerbang spread bot menolak semua sinyalnya: US500, US30, DE40.
+* Untuk melihat area dan status pola hari ini (baca-saja, bukan sinyal yang disetujui bot): `.venv\Scripts\python.exe scripts\pola_luar.py --status`.
+
+## 7. Menambah pola baru
+
+Pola dari lab sendiri: tambahkan aturan di `build_rules()` dan `RULE_INFO`, naikkan `REGISTRY_VERSION`, isi `RULE_SINCE[id]` dengan tanggal hari itu (bukti forward aturan baru dihitung sejak tanggal itu; riwayat hanya penyaring), lalu jalankan `--rebase` bila ledger lama harus dipisah.
+
+Pola dari sumber luar (video, buku): pakai `scripts/pola_luar.py` sebagai kerangka. Rumuskan aturan persis dari sumbernya dan bekukan sebelum melihat hasil, uji riwayat M5 dan M1 dengan kontrol acak, catat forward harian; ringkasannya masuk ke bagian 6 secara otomatis.

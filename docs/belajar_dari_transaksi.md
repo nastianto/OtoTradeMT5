@@ -1,6 +1,6 @@
 # Belajar dari setiap transaksi (autopsi trade quick_scalp)
 
-_Dibuat otomatis oleh `scripts/trade_autopsy.py` pada 2026-12-23 00:14 UTC dari 36 trade quick_scalp yang sudah tertutup (bar M1 MT5, baca-saja). Jangan diedit manual._
+_Dibuat otomatis oleh `scripts/trade_autopsy.py` pada 2026-12-23 01:53 UTC dari 36 trade quick_scalp yang sudah tertutup (bar M1 MT5, baca-saja). Jangan diedit manual._
 
 **Batas yang jujur:** sampel kecil dan didominasi emas. Bagian perbandingan di bawah bersifat deskriptif; tidak ada aturan masuk yang diturunkan dari sini. Bukti statistik datang dari laboratorium (`docs/lab_scalping.md`).
 

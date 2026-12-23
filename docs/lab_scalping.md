@@ -1,6 +1,6 @@
 # Laboratorium scalping: uji maju indikator tunggal dan gabungan
 
-_Dibuat otomatis oleh `scripts/scalp_lab.py` pada 2026-12-23 00:15 UTC. Registry v1, hash `a7f2abb9554ec89f`. Jangan diedit manual._
+_Dibuat otomatis oleh `scripts/scalp_lab.py` pada 2026-12-23 01:54 UTC. Registry v1, hash `a7f2abb9554ec89f`. Jangan diedit manual._
 
 ## 1. Apa ini dan cara membacanya
 
