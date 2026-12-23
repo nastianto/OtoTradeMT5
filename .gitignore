@@ -36,3 +36,5 @@ data/*.bak*
 
 # Paket distribusi
 release/
+
+data/lab/

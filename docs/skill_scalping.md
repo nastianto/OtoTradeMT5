@@ -1,0 +1,66 @@
+# Skill scalping OtoTrade (pengetahuan yang sudah teruji)
+
+_Dihasilkan otomatis oleh `scripts/scalp_lab.py` pada 2026-12-23 00:15 UTC dari `docs/lab_scalping.md` dan `docs/belajar_dari_transaksi.md`. Jangan diedit manual._
+
+## 1. Status bukti
+
+**Belum ada aturan masuk yang terbukti untung setelah biaya.** Hari forward selesai: 0 (vonis butuh >= 20 hari dan >= 300 trade per varian). Sebaran vonis: belum ada data forward: 90.
+
+Dipakai bot dari hasil lab saat ini: tidak ada.
+
+## 2. Fakta riwayat yang sudah teruji (jendela 2026-09-12 s/d 2026-12-22, 13 simbol)
+
+* **0 dari 90** varian punya R bersih > 0 (urutan SL/TP konservatif); 0 dari 90 pada batas optimistis.
+* Keunggulan aturan masuk itu sendiri (R bruto tanpa spread) berkisar -0.056 s/d +0.056R, median -0.001R; biaya spread (median) pada model keluar bot (X1) 0.037R per trade. Selama R bruto < biaya, trade merugi.
+* Kontrol entri acak: bruto R00_acak · X1 +0.003R; R00_acak · X2 +0.008R; R00_acak · X3 +0.071R (entri acak tidak punya keunggulan: bruto seharusnya mendekati nol; simpangan kecil adalah kebetulan sampel, hasil bersih = -biaya).
+* Aturan bot sekarang (B00): B00_bot_pullback · X1 -0.036R konservatif / -0.022R optimistis (n=2340); B00_bot_pullback · X2 -0.150R konservatif / -0.148R optimistis (n=3601); B00_bot_pullback · X3 -0.226R konservatif / -0.223R optimistis (n=7307).
+* White Reality Check riwayat: p = 1.000 (p kecil = ada keunggulan di atas kebetulan; di sini tidak ada).
+
+**Filter tambahan dibanding aturan dasar bot** (model keluar X1; R bruto dasar +0.001R). Selisih kecil dan t negatif berarti filter itu tidak menambah keunggulan:
+
+| aturan | deskripsi | n | R bersih | R bruto | selisih bruto vs dasar | t |
+|---|---|---|---|---|---|---|
+| G07_bot_ketat | dasar bot + ADX>=25 + tren H1 + Supertrend M5 (konfluensi ketat) | 816 | -0.030 | +0.007 | +0.006 | -1.67 |
+| G11_fade_ekstrem | RSI7 + Stochastic + Bollinger ekstrem bersamaan saat ADX<20 (lawan arah) | 364 | -0.036 | +0.005 | +0.004 | -1.50 |
+| F07_pinbar_pb | pin bar di pullback EMA20 searah tren M5 | 789 | -0.028 | +0.003 | +0.002 | -1.67 |
+| F02_rsi7_pullback | RSI7 M1 berbalik lewat 40/60 searah tren M5 | 1211 | -0.032 | +0.003 | +0.002 | -2.43 |
+| G05_bot_h1 | dasar bot + tren H1 searah (EMA50 H1) | 1514 | -0.034 | +0.003 | +0.002 | -2.61 |
+| G06_bot_supertrend | dasar bot + Supertrend M5 searah | 2151 | -0.032 | +0.003 | +0.002 | -3.32 |
+| G03_bot_stoch | dasar bot + Stochastic searah (K>D / K<D) | 2032 | -0.032 | +0.003 | +0.002 | -3.06 |
+| G02_bot_rsi_turn | dasar bot + RSI7 berbalik lewat 40/60 dalam 3 bar | 1130 | -0.033 | +0.000 | -0.001 | -2.56 |
+| G08_bot_overlap | dasar bot hanya jam overlap London-New York 12-16 UTC | 894 | -0.035 | -0.001 | -0.002 | -2.36 |
+| G04_bot_macd | dasar bot + histogram MACD searah | 1203 | -0.041 | -0.002 | -0.003 | -3.68 |
+| G01_bot_adx25 | dasar bot + ADX14 M5 >= 25 | 1208 | -0.041 | -0.004 | -0.005 | -3.00 |
+| F03_stoch_t5 | Stochastic M1 silang dari <30 / >70 searah tren M5 | 1092 | -0.048 | -0.007 | -0.008 | -3.33 |
+| F01_ema_cross_t5 | EMA9/21 M1 silang searah tren M5 | 498 | -0.044 | -0.007 | -0.008 | -2.02 |
+| F06_engulf_pb | engulfing di pullback EMA20 searah tren M5 | 1144 | -0.045 | -0.011 | -0.012 | -2.70 |
+| G10_cross_rsi_adx | EMA9/21 silang + RSI7 searah + ADX>=20 | 983 | -0.057 | -0.011 | -0.012 | -4.05 |
+| F05_donchian_t5 | tembus 20 bar M1 searah tren M5 | 1967 | -0.048 | -0.015 | -0.016 | -5.47 |
+| G09_donchian_adx_bb | tembus 20 bar + ADX>=25 + Bollinger melebar + tren M5 | 805 | -0.056 | -0.020 | -0.021 | -3.44 |
+| F04_macd_t5 | histogram MACD M1 memotong nol searah tren M5 | 950 | -0.059 | -0.028 | -0.029 | -4.38 |
+
+## 3. Pelajaran dari transaksi nyata (autopsi)
+
+* 36 trade quick_scalp tertutup: menang 69% vs win rate impas 72%; laba bersih -4.38. Jenis keluar: TP 18, Kunci profit 7, Time stop 5, SL langsung 4, Kunci (impas) 1, SL setelah naik 1.
+* Simulator vs nyata: selisih R +0.052R (nyata - simulasi); R nyata dalam rentang konservatif-optimistis (toleransi 0.1R) pada 58% trade. Angka lab dipakai sebagai perkiraan, bukan jaminan.
+* Fitur kondisi sinyal yang membedakan menang/kalah: p terkecil 0.052 (ambang koreksi 0.0063): tidak ada yang andal; jangan menurunkan filter dari sampel sekecil ini.
+
+## 4. Aturan operasional yang berlaku sekarang (dibaca dari config)
+
+* Profil: `quick_scalp`; risiko per trade 0.001 dari ekuitas (lot minimum broker berlaku).
+* Masuk: tren M5 (EMA20>EMA50, harga>EMA20, EMA20 naik) + pullback EMA20 M1 + candle konfirmasi; jam 7-20 UTC.
+* Keluar: TP 0.35 x ATR, SL 1.2 x ATR, kunci profit di 0.6 dari TP, time stop 10/15 menit.
+* Target minimal 5.0 x spread; rollover 20.75-23.25 UTC tanpa entri.
+* Pagar harian: maks 2 loss, 10 trade, rugi harian 0.03, kunci laba 0.002 dari saldo awal hari.
+
+## 5. Daftar periksa sebelum membuka posisi (hanya yang punya bukti)
+
+1. Gerbang biaya dulu: spread <= batas simbol dan TP >= 5 x spread (biaya per trade = spread / jarak SL; pada X1 sekitar 0.04R). Tanpa keunggulan bruto, biaya ini adalah hasil rata-rata.
+2. Rasio ATR M5 antara 0.8 dan 1.6; jam sesi 07-20 UTC; satu posisi per simbol; jeda 15 menit setelah loss.
+3. Jangan menambah filter (ADX, RSI, Stochastic, MACD, tren H1, Supertrend, jam overlap) ke aturan bot: tidak ada yang terbukti menambah keunggulan (bagian 2).
+4. Win rate tinggi bukan bukti: dengan target kecil dan SL besar, win rate impas sekitar 72%; yang dinilai adalah R per trade setelah biaya.
+5. Setiap trade tertutup masuk ke autopsi; pelajaran hanya jadi aturan setelah lolos uji laboratorium dan disetujui pengguna.
+
+## 6. Menambah pola baru
+
+Tambahkan aturan di `build_rules()` dan `RULE_INFO`, naikkan `REGISTRY_VERSION`, isi `RULE_SINCE[id]` dengan tanggal hari itu (bukti forward aturan baru dihitung sejak tanggal itu; riwayat hanya penyaring), lalu jalankan `--rebase` bila ledger lama harus dipisah.
