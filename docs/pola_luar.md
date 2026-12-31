@@ -1,6 +1,6 @@
 # Pola dari sumber luar: hasil uji dengan standar lab
 
-_Dibuat otomatis oleh `scripts/pola_luar.py` pada 2026-12-23 01:54 UTC. Jangan diedit manual. Kode aturan `bce6e694744b5825`, didaftarkan 2026-12-23, forward sejak hari New York 2026-12-23._
+_Dibuat otomatis oleh `scripts/pola_luar.py` pada 2026-12-26 02:02 UTC. Jangan diedit manual. Kode aturan `bce6e694744b5825`, didaftarkan 2026-12-23, forward sejak hari New York 2026-12-23._
 
 ## P01. False breakout candle 4 jam pertama hari New York
 
@@ -113,7 +113,16 @@ Kestabilan V0 (M1), paruh awal vs akhir: 742 trade -0.142R vs 707 trade -0.069R.
 
 ### Hasil forward (harian, dari bar M1 lab)
 
-Belum ada hari forward yang selesai (mulai hari New York 2026-12-23). Tabel terisi sendiri setiap `--daily` dijalankan; vonis forward butuh >= 20 hari dan >= 300 trade.
+| varian | n | hari | menang | R bersih | R optimistis | R bruto | biaya R | t |
+|---|---|---|---|---|---|---|---|---|
+| V0_video | 20 | 1 | 50% | +0.281 | +0.281 | +0.297 | 0.083 | - |
+| V1_tren_harian | 10 | 1 | 50% | +0.242 | +0.242 | +0.281 | 0.116 | - |
+| V2_sl_candle_pertama | 36 | 1 | 39% | +0.143 | +0.143 | +0.320 | 0.174 | - |
+| V3_tp_1R | 25 | 1 | 52% | -0.019 | -0.019 | -0.008 | 0.085 | - |
+| V4_tp_3R | 17 | 1 | 53% | +0.627 | +0.627 | +0.645 | 0.109 | - |
+| V5_jam_bot | 18 | 1 | 50% | +0.351 | +0.351 | +0.365 | 0.087 | - |
+| V6_area_utc | 20 | 1 | 50% | +0.281 | +0.281 | +0.297 | 0.083 | - |
+| C0_acak | 200 | 1 | 0% | +0.058 | +0.058 | +0.137 | 0.093 | - |
 
 
 ### Kesimpulan untuk pertimbangan open posisi

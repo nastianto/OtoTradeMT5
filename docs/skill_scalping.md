@@ -1,10 +1,10 @@
 # Skill scalping OtoTrade (pengetahuan yang sudah teruji)
 
-_Dihasilkan otomatis oleh `scripts/scalp_lab.py` pada 2026-12-23 01:54 UTC dari `docs/lab_scalping.md` dan `docs/belajar_dari_transaksi.md`. Jangan diedit manual._
+_Dihasilkan otomatis oleh `scripts/scalp_lab.py` pada 2026-12-30 17:03 UTC dari `docs/lab_scalping.md` dan `docs/belajar_dari_transaksi.md`. Jangan diedit manual._
 
 ## 1. Status bukti
 
-**Belum ada aturan masuk yang terbukti untung setelah biaya.** Hari forward selesai: 0 (vonis butuh >= 20 hari dan >= 300 trade per varian). Sebaran vonis: belum ada data forward: 90.
+**Belum ada aturan masuk yang terbukti untung setelah biaya.** Hari forward selesai: 2 (vonis butuh >= 20 hari dan >= 300 trade per varian). Sebaran vonis: belum terbukti: 88, belum ada data forward: 2.
 
 Dipakai bot dari hasil lab saat ini: tidak ada.
 
@@ -68,7 +68,7 @@ Setiap pola luar diuji dengan standar yang sama: aturan dirumuskan persis dari s
 
 | pola | vonis | riwayat M5: R bersih | riwayat M1 (tepat): R bersih | beda bruto vs entri acak (M5) | forward | dipakai bot |
 |---|---|---|---|---|---|---|
-| P01_h4_ny_false_break | tidak terbukti (rugi di riwayat) | -0.140R (t -7.94; n=7509) | -0.106R (t -2.43; n=1449) | -0.009R (t -0.46) | belum ada hari forward selesai | tidak |
+| P01_h4_ny_false_break | tidak terbukti (rugi di riwayat) | -0.140R (t -7.94; n=7509) | -0.106R (t -2.43; n=1449) | -0.009R (t -0.46) | +0.281R (t -; n=20, 1 hari) | tidak |
 
 * **P01_h4_ny_false_break - False breakout candle 4 jam pertama hari New York.** Sumber: https://www.youtube.com/watch?v=O_knUFtF3fQ (didaftarkan 2026-12-23). Area = high/low candle 4 jam pertama hari New York (00:00-04:00 NY). Candle M5 close di luar area, lalu candle M5 close kembali di dalam: masuk berlawanan dengan tembusan (tembus atas = SELL, tembus bawah = BUY); SL di ekstrem tembusan, TP 2 x jarak SL.
 * Vonis: Tidak terbukti: riwayat jelas rugi setelah biaya (R bersih konservatif -0.140R, t -7.94). Forward tetap dicatat sebagai konfirmasi.
@@ -76,7 +76,25 @@ Setiap pola luar diuji dengan standar yang sama: aturan dirumuskan persis dari s
 * Simbol tanpa trade karena gerbang spread bot menolak semua sinyalnya: US500, US30, DE40.
 * Untuk melihat area dan status pola hari ini (baca-saja, bukan sinyal yang disetujui bot): `.venv\Scripts\python.exe scripts\pola_luar.py --status`.
 
-## 7. Menambah pola baru
+## 7. Riset besar indikator, metode, dan model (2026-12-30)
+
+**Tidak ada yang terbukti untung setelah biaya.** 1 konfigurasi lolos saringan, validasi, dan holdout tetapi gagal uji kebetulan: hanya layak diuji maju tanpa uang.
+
+| TF | hari | konfigurasi layak | median net (R) | net > 0 | t terbaik asli | t terbaik data acak | finalis | lolos holdout |
+|---|---|---|---|---|---|---|---|---|
+| M1 | 75 | 6556 | -0.065 | 5.8% | +2.55 | +2.73 | 4 | 0 |
+| M5 | 362 | 6972 | -0.072 | 7.7% | +2.49 | +3.00 | 12 | 0 |
+| M15 | 362 | 7050 | -0.081 | 5.4% | +2.23 | +2.59 | 2 | 0 |
+| H1 | 824 | 6222 | -0.083 | 8.4% | +2.08 | +2.88 | 1 | 0 |
+
+* Kandidat (bukan pemicu masuk): M15 GBPUSD `ASIA_TEMBUS / balik / bot / E5` - holdout n=26, win 54%, net +0.501R, t +1.67.
+* Aturan bot sekarang pada simulasi ini (holdout, 13 simbol): M1 -0.033R (menang 66%); M5 -0.070R (menang 67%); M15 -0.068R (menang 67%); H1 -0.083R (menang 67%).
+* Model keluar lebih menentukan daripada indikator (median semua konfigurasi, rata-rata 4 TF): E6 -0.018R, E5 -0.024R, E4 -0.057R, E1 -0.077R, E3 -0.129R, E2 -0.136R. E1 = TP 0.35/SL 1.2 ATR (bot), E2 0.6/0.6, E3 1.0/0.5, E4 2.0/1.0, E5 SL 1.5 + trailing 2.0, E6 SL 3.0 keluar setelah 12 bar. Stop lebar paling sedikit rugi karena spread kecil dibanding jarak stop, tetapi tetap rugi.
+* Model belajar mesin walk-forward: 0 dari 24 varian lulus. Pola jam/musiman dan ORB: 0 dari 23 aturan lulus.
+* Uji maju tanpa order sejak 2026-12-24 (`docs/uji_maju.md`, bukan pemicu masuk): A GBPUSD M15, lawan tembusan range Asia: belum ada trade tertutup, BERJALAN; B Emas H1, ikut tembusan 10 candle: belum ada trade tertutup, BERJALAN.
+* Peringkat indikator dari data lama bukan petunjuk untung: bandingkan kolom t terbaik asli dengan data acak. Rincian: `docs/riset_besar.md` dan `docs/riset_besar_tabel.md`.
+
+## 8. Menambah pola baru
 
 Pola dari lab sendiri: tambahkan aturan di `build_rules()` dan `RULE_INFO`, naikkan `REGISTRY_VERSION`, isi `RULE_SINCE[id]` dengan tanggal hari itu (bukti forward aturan baru dihitung sejak tanggal itu; riwayat hanya penyaring), lalu jalankan `--rebase` bila ledger lama harus dipisah.
 

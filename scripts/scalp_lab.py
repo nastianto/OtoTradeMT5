@@ -85,6 +85,7 @@ REPORT_PATH = ROOT / "docs" / "lab_scalping.md"
 SKILL_PATH = ROOT / "docs" / "skill_scalping.md"
 AUTOPSY_PATH = LAB_DIR / "autopsy_summary.json"
 POLA_LUAR_PATH = LAB_DIR / "pola_luar.json"          # ringkasan pola dari sumber luar (video/buku), ditulis scripts/pola_luar.py
+RISET_PATH = LAB_DIR / "riset_ringkasan.json"        # ringkasan riset besar indikator/metode, ditulis scripts/riset_lapor.py
 
 SESSION_START, SESSION_END = 7, 20      # jam UTC sesi quick_scalp
 MIN_TP_SPREAD = 5.0                     # target >= 5x spread (sama dengan bot)
@@ -985,6 +986,47 @@ def pola_luar_lines(ext: dict) -> list[str]:
     return L
 
 
+def riset_lines(ring: dict) -> list[str]:
+    """Bagian skill untuk riset besar (scripts/riset_besar.py dkk.): hanya membaca ringkasan yang ditulis scripts/riset_lapor.py."""
+    if not ring:
+        return []
+    terbukti, kandidat = ring.get("terbukti") or [], ring.get("kandidat") or []
+    L = [f"## 7. Riset besar indikator, metode, dan model ({ring.get('tanggal', '-')})\n"]
+    if terbukti:
+        L.append(f"**{len(terbukti)} konfigurasi lolos semua uji riwayat** (saringan, validasi, holdout, uji kebetulan). Belum boleh dipakai bot "
+                 "sebelum lolos uji maju dan disetujui pengguna.\n")
+    elif kandidat:
+        L.append(f"**Tidak ada yang terbukti untung setelah biaya.** {len(kandidat)} konfigurasi lolos saringan, validasi, dan holdout tetapi "
+                 "gagal uji kebetulan: hanya layak diuji maju tanpa uang.\n")
+    else:
+        L.append("**Tidak ada indikator, metode, atau kombinasi yang terbukti untung setelah biaya** (tidak ada yang lolos saringan, "
+                 "validasi, dan holdout sekaligus).\n")
+    L.append(md_table([[t["tf"], t["hari"], t["layak"], fmt(t["median_net"], 3, True), f"{100 * t['positif']:.1f}%", fmt(t["t_maks"], 2, True),
+                        fmt(t["t_acak"], 2, True), t["finalis"], t["lolos_hold"]] for t in ring.get("tabel", [])],
+                      ["TF", "hari", "konfigurasi layak", "median net (R)", "net > 0", "t terbaik asli", "t terbaik data acak", "finalis",
+                       "lolos holdout"]))
+    L.append("")
+    for x in (terbukti + kandidat)[:8]:
+        L.append(f"* {'TERBUKTI' if x in terbukti else 'Kandidat (bukan pemicu masuk)'}: {x['tf']} {x['di']} `{x['konfigurasi']}` - holdout n={x['n']}, "
+                 f"win {100 * x['win']:.0f}%, net {x['net']:+.3f}R, t {x['t']:+.2f}.")
+    bot, kel = ring.get("bot") or [], ring.get("keluar") or {}
+    if bot:
+        L.append("* Aturan bot sekarang pada simulasi ini (holdout, 13 simbol): "
+                 + "; ".join(f"{b['tf']} {b['hold_net']:+.3f}R (menang {100 * b['hold_win']:.0f}%)" for b in bot) + ".")
+    if kel:
+        L.append("* Model keluar lebih menentukan daripada indikator (median semua konfigurasi, rata-rata 4 TF): "
+                 + ", ".join(f"{k} {v:+.3f}R" for k, v in sorted(kel.items(), key=lambda kv: -kv[1]))
+                 + ". E1 = TP 0.35/SL 1.2 ATR (bot), E2 0.6/0.6, E3 1.0/0.5, E4 2.0/1.0, E5 SL 1.5 + trailing 2.0, E6 SL 3.0 keluar "
+                   "setelah 12 bar. Stop lebar paling sedikit rugi karena spread kecil dibanding jarak stop, tetapi tetap rugi.")
+    ml, mus = ring.get("ml") or {}, ring.get("musiman") or {}
+    L.append(f"* Model belajar mesin walk-forward: {len(ml.get('lulus') or [])} dari {ml.get('jumlah', 0)} varian lulus. Pola jam/musiman dan ORB: "
+             f"{len(mus.get('lulus') or [])} dari {mus.get('jumlah', 0)} aturan lulus.")
+    L += ring.get("uji_maju") or []                            # hasil uji maju tanpa order (scripts/riset_maju.py)
+    L.append("* Peringkat indikator dari data lama bukan petunjuk untung: bandingkan kolom t terbaik asli dengan data acak. Rincian: "
+             "`docs/riset_besar.md` dan `docs/riset_besar_tabel.md`.\n")
+    return L
+
+
 def write_skill(an: dict, know: dict, run_at: str) -> None:
     """docs/skill_scalping.md: ringkasan pengetahuan yang SUDAH teruji, otomatis dari lab + autopsi (bukan opini)."""
     import yaml
@@ -1093,7 +1135,19 @@ def write_skill(an: dict, know: dict, run_at: str) -> None:
         except Exception:  # noqa: BLE001
             ext = {}
     L += pola_luar_lines(ext)
-    L += ["## 7. Menambah pola baru\n",
+    ring: dict = {}
+    if RISET_PATH.exists():
+        try:
+            ring = json.loads(RISET_PATH.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            ring = {}
+    if ring:
+        try:
+            ring["uji_maju"] = json.loads((LAB_DIR / "maju" / "state.json").read_text(encoding="utf-8")).get("skill_lines", [])
+        except Exception:  # noqa: BLE001   uji maju belum pernah dijalankan
+            pass
+    L += riset_lines(ring)
+    L += [f"## {8 if ring else 7}. Menambah pola baru\n",
           "Pola dari lab sendiri: tambahkan aturan di `build_rules()` dan `RULE_INFO`, naikkan `REGISTRY_VERSION`, isi `RULE_SINCE[id]` dengan tanggal hari itu "
           "(bukti forward aturan baru dihitung sejak tanggal itu; riwayat hanya penyaring), lalu jalankan `--rebase` bila ledger lama harus dipisah.\n",
           "Pola dari sumber luar (video, buku): pakai `scripts/pola_luar.py` sebagai kerangka. Rumuskan aturan persis dari sumbernya dan bekukan sebelum melihat hasil, "
@@ -1368,6 +1422,12 @@ def main() -> int:
             pola_luar.daily()
         except Exception as e:  # noqa: BLE001   pola dari sumber luar tidak boleh menggagalkan laboratorium
             print(f"pola luar dilewati: {type(e).__name__}: {e}")
+        try:
+            import riset_maju
+
+            riset_maju.daily()
+        except Exception as e:  # noqa: BLE001   uji maju tanpa order tidak boleh menggagalkan laboratorium
+            print(f"uji maju dilewati: {type(e).__name__}: {e}")
     if a.run or a.daily:
         do_run(syms, a.boot)
     if not (a.update or a.run or a.daily):
