@@ -262,8 +262,10 @@ def ringkas(buku: pd.DataFrame, terbuka: dict, frames: dict) -> dict:
         g = buku[buku.aturan == rid].sort_values("sinyal_ts")
         r = g.r.to_numpy(float)
         status, ket = vonis(g)
+        # t tidak bermakna (bisa meledak) bila rata-rata tiap hari sama, mis. trade-trade awal sama-sama kena SL
+        beda = len(r) > 1 and float(np.ptp(g.groupby("hari").r.mean().to_numpy())) > 1e-9
         out[rid] = dict(rule, n=len(g), win=float((r > 0).mean()) if len(r) else None, net=float(r.mean()) if len(r) else None,
-                        total=float(r.sum()), t=klaster_t(r, g.hari.to_numpy()) if len(r) > 1 else None, status=status, ket=ket,
+                        total=float(r.sum()), t=klaster_t(r, g.hari.to_numpy()) if beda else None, status=status, ket=ket,
                         terbuka=terbuka.get(rid),
                         data_akhir=_jam(frames[rid].ts[-1]) if rid in frames else None)
     return out

@@ -1,6 +1,6 @@
 # Skill scalping OtoTrade (pengetahuan yang sudah teruji)
 
-_Dihasilkan otomatis oleh `scripts/scalp_lab.py` pada 2026-12-30 17:03 UTC dari `docs/lab_scalping.md` dan `docs/belajar_dari_transaksi.md`. Jangan diedit manual._
+_Dihasilkan otomatis oleh `scripts/scalp_lab.py` pada 2026-12-31 01:54 UTC dari `docs/lab_scalping.md` dan `docs/belajar_dari_transaksi.md`. Jangan diedit manual._
 
 ## 1. Status bukti
 

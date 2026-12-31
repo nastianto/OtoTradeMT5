@@ -503,7 +503,8 @@ def cluster_t(n_tot: float, sum_r: float, day_sum: np.ndarray, day_n: np.ndarray
         return float("nan"), float("nan"), float("nan"), float("nan")
     m = sum_r / n_tot
     v = float(np.sum((day_sum - m * day_n) ** 2)) / (n_tot ** 2)
-    se = math.sqrt(v) if v > 0 else float("nan")
+    # v ~ 0: trade hanya dari satu hari (atau rata-rata tiap hari sama); sisanya cuma galat pembulatan dan t akan meledak
+    se = math.sqrt(v) if v > 1e-18 else float("nan")
     t = m / se if se and se > 0 else float("nan")
     p = math.erfc(abs(t) / math.sqrt(2)) if np.isfinite(t) else float("nan")
     return m, se, t, p
@@ -1322,6 +1323,8 @@ def selftest(boot: int = 400) -> int:
     check("SELL: spread dibayar di keluar (time stop)", res3 is not None and res3[1] in ("time", "hard_time") and res3[0] < 0, f"{res3}")
 
     print("3) Statistik: data acak murni tidak boleh 'menemukan' edge; momentum/OU yang ditanam harus terdeteksi")
+    m1, se1, t1, _ = cluster_t(49, 1.0, np.array([1.0]), np.array([49]))     # 1/49*49 != 1: galat pembulatan murni
+    check("trade hanya dari satu hari: rata-rata ada, SE dan t kosong", abs(m1 - 1 / 49) < 1e-12 and np.isnan(se1) and np.isnan(t1), f"(t={t1})")
     cfg_sp = 1e9   # tanpa batas spread di data sintetik
     cases = [("acak murni", dict(phi=0.0)), ("momentum AR1 phi=+0.30", dict(phi=0.30)), ("balik-arah OU", dict(ou=0.12))]
     start = pd.Timestamp("2026-09-07")

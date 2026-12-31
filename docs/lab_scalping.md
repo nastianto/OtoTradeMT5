@@ -1,6 +1,6 @@
 # Laboratorium scalping: uji maju indikator tunggal dan gabungan
 
-_Dibuat otomatis oleh `scripts/scalp_lab.py` pada 2026-12-30 17:03 UTC. Registry v1, hash `a7f2abb9554ec89f`. Jangan diedit manual._
+_Dibuat otomatis oleh `scripts/scalp_lab.py` pada 2026-12-31 01:54 UTC. Registry v1, hash `a7f2abb9554ec89f`. Jangan diedit manual._
 
 ## 1. Apa ini dan cara membacanya
 
@@ -51,11 +51,6 @@ Hari forward selesai: **2**. Reality Check forward (varian >= 50 trade): p = **-
 
 | varian | n | R/trade | SE | t | vonis |
 |---|---|---|---|---|---|
-| `F07_pinbar_pb/X1_bot` | 14 | +0.009 | 0.000 | +8830421926455856.00 | belum terbukti |
-| `G01_bot_adx25/X1_bot` | 15 | +0.065 | 0.000 | +8724943389064813.00 | belum terbukti |
-| `F01_ema_cross_t5/X2_seimbang` | 10 | +0.329 | 0.000 | +7413837994762312.00 | belum terbukti |
-| `F03_stoch_t5/X1_bot` | 11 | +0.148 | 0.000 | +7318759585840316.00 | belum terbukti |
-| `G09_donchian_adx_bb/X2_seimbang` | 11 | +0.009 | 0.000 | +7318145205147808.00 | belum terbukti |
 | `T05_bb_fade/X2_seimbang` | 33 | +0.128 | 0.011 | +11.67 | belum terbukti |
 | `T09_pinbar/X2_seimbang` | 40 | +0.002 | 0.000 | +7.07 | belum terbukti |
 | `T10_supertrend5/X2_seimbang` | 4 | +0.500 | 0.530 | +0.94 | belum terbukti |
@@ -66,6 +61,11 @@ Hari forward selesai: **2**. Reality Check forward (varian >= 50 trade): p = **-
 | `F06_engulf_pb/X2_seimbang` | 19 | -0.008 | 0.074 | -0.11 | belum terbukti |
 | `T07_donchian20/X2_seimbang` | 45 | -0.028 | 0.102 | -0.27 | belum terbukti |
 | `T10_supertrend5/X3_tp_besar` | 21 | -0.120 | 0.296 | -0.41 | belum terbukti |
+| `T11_sar5/X2_seimbang` | 16 | -0.050 | 0.093 | -0.54 | belum terbukti |
+| `G09_donchian_adx_bb/X3_tp_besar` | 36 | -0.299 | 0.268 | -1.11 | belum terbukti |
+| `T06_bb_squeeze/X2_seimbang` | 16 | -0.093 | 0.080 | -1.16 | belum terbukti |
+| `T04_macd_flip/X2_seimbang` | 34 | -0.113 | 0.093 | -1.23 | belum terbukti |
+| `F04_macd_t5/X3_tp_besar` | 59 | -0.217 | 0.160 | -1.36 | belum terbukti |
 
 Vonis saat ini: belum terbukti: 88, belum ada data forward: 2.
 

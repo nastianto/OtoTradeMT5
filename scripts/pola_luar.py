@@ -608,20 +608,15 @@ def forward(symbols: list[str], cfg: dict, log=print) -> dict:
             ctrl_rows += [r for r in res["M1"][1] if r["day"] >= SINCE_DAY]
     cols = ["day", "variant", "symbol", "n", "wins", "sum_r", "sum_r2", "sum_cost", "sum_r_opt", "n_amb", "sum_r_gross"]
     agg = pd.DataFrame(columns=cols)
-    if rows:
-        tr = pd.DataFrame(rows)
+    semua = rows + [dict(r, variant=CTRL) for r in ctrl_rows]     # kontrol diagregasi sama seperti varian, termasuk jumlah menang
+    if semua:
+        tr = pd.DataFrame(semua)
         tr["wins"] = (tr["r"] > 0).astype(int)
         tr["r2"] = tr["r"] ** 2
         tr["amb"] = (tr["r_opt"] != tr["r"]).astype(int)
         agg = tr.groupby(["day", "variant", "symbol"]).agg(n=("r", "size"), wins=("wins", "sum"), sum_r=("r", "sum"), sum_r2=("r2", "sum"),
                                                           sum_cost=("cost_r", "sum"), sum_r_opt=("r_opt", "sum"), n_amb=("amb", "sum"),
                                                           sum_r_gross=("r_gross", "sum")).reset_index()
-    if ctrl_rows:
-        ct = pd.DataFrame(ctrl_rows)
-        ca = ct.groupby(["day", "symbol"]).agg(n=("r", "size"), sum_r=("r", "sum"), sum_cost=("cost_r", "sum"), sum_r_opt=("r_opt", "sum"),
-                                              sum_r_gross=("r_gross", "sum")).reset_index()
-        ca["variant"], ca["wins"], ca["sum_r2"], ca["n_amb"] = CTRL, 0, 0.0, 0
-        agg = pd.concat([agg, ca[cols]], ignore_index=True)
     LAB_DIR.mkdir(parents=True, exist_ok=True)
     if LEDGER_FW.exists():
         old = pd.read_csv(LEDGER_FW)
@@ -1105,6 +1100,9 @@ def selftest() -> int:
             b = pd.read_csv(td / "led.csv")
             check("ledger forward terisi dan hanya memuat hari >= SINCE_DAY", len(a) > 0 and int(a["day"].min()) >= 20261001, f"({len(a)} baris)")
             check("dijalankan dua kali: ledger identik (idempoten)", a.equals(b))
+            c = a[a["variant"] == CTRL]
+            check("kontrol acak: jumlah menang ikut dihitung", len(c) > 0 and 0 < int(c["wins"].sum()) < int(c["n"].sum()),
+                  f"({int(c['wins'].sum())}/{int(c['n'].sum())} menang)")
             fake_h = {"hash": code_hash(), "symbols": ["SYN"], "spans": {}, "views": {"M5": {"variants": {PRIMARY: dict(n=500, days=300, wr=0.3, mean=-0.05, se=0.03, t=-1.7, mean_opt=-0.02,
                       mean_gross=0.0, cost=0.05)}}, "M1": {"variants": {}}}}
             summ = write_report(fake_h, f2, "selftest")
